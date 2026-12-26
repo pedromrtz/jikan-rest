@@ -11,7 +11,8 @@ class RepositoryQuery extends RepositoryQueryBase implements RepositoryQueryCont
 {
     public function filter(Collection $params): Builder|ScoutBuilder
     {
-        return $this->queryable()->filter($params);
+        // Repositories can outlive a request; never retain mutable search filters or ordering.
+        return $this->queryable(true)->filter($params);
     }
 
     public function search(string $keywords, ?\Closure $callback = null): ScoutBuilder
