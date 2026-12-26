@@ -64,10 +64,12 @@ class MicroCaching
 
         // if cache exists, return cache
         if (Cache::has($fingerprint)) {
-            return response()
-                ->json(
-                    \json_decode(Cache::get($fingerprint), true)
-                );
+            $response = \json_decode(Cache::get($fingerprint), true);
+
+            unset($response['meta']);
+            unset($response['links']);
+
+            return response()->json($response);
         }
 
         // set cache
