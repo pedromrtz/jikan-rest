@@ -7,42 +7,30 @@ use Jenssegers\Mongodb\Eloquent\Builder as MongoDbBuilder;
 
 class RepositoryQueryBase
 {
-    private ?Builder $queryableBuilder = null;
-    private ?ScoutBuilder $searchableBuilder = null;
-
     public function __construct(
         private readonly \Closure $getQueryable,
         private readonly \Closure $getSearchable)
     {
     }
 
+    /**
+     * Repositories outlive a request under RoadRunner, so a cached builder would leak
+     * filters, ordering and scopes from one request into the next. Always build fresh.
+     *
+     * @param bool $createNew Kept for existing callers; every call returns a new builder.
+     */
     protected function queryable(bool $createNew = false): Builder|MongoDbBuilder
     {
-        if ($createNew) {
-            $callback = $this->getQueryable;
-            return $callback();
-        }
-
-        if ($this->queryableBuilder === null) {
-            $callback = $this->getQueryable;
-            $this->queryableBuilder = $callback();
-        }
-
-        return $this->queryableBuilder;
+        $callback = $this->getQueryable;
+        return $callback();
     }
 
+    /**
+     * @param bool $createNew Kept for existing callers; every call returns a new builder.
+     */
     protected function searchable(string $keywords, ?\Closure $callback = null, bool $createNew = false): ScoutBuilder
     {
-        if ($createNew) {
-            $getSearchable = $this->getSearchable;
-            return $getSearchable($keywords, $callback);
-        }
-
-        if ($this->searchableBuilder === null) {
-            $getSearchable = $this->getSearchable;
-            $this->searchableBuilder = $getSearchable($keywords, $callback);
-        }
-
-        return $this->searchableBuilder;
+        $getSearchable = $this->getSearchable;
+        return $getSearchable($keywords, $callback);
     }
 }
